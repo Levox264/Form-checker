@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 2,
+  "id": "archer_pushup",
+  "type": "reps",
+  "camera": {
+    "view": "front",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "working",
+    "workingSide": "arm with the smaller elbow angle, locked when the rep attempt starts"
+  },
+  "landmarks": [
+    "left_shoulder",
+    "right_shoulder",
+    "left_elbow",
+    "right_elbow",
+    "left_wrist",
+    "right_wrist",
+    "left_hip",
+    "right_hip",
+    "left_ankle",
+    "right_ankle"
+  ],
+  "metrics": {
+    "leftElbow": {
+      "kind": "angle",
+      "points": [
+        "left_shoulder",
+        "left_elbow",
+        "left_wrist"
+      ]
+    },
+    "rightElbow": {
+      "kind": "angle",
+      "points": [
+        "right_shoulder",
+        "right_elbow",
+        "right_wrist"
+      ]
+    },
+    "lowestElbow": {
+      "kind": "min",
+      "of": [
+        "leftElbow",
+        "rightElbow"
+      ]
+    },
+    "workingElbow": {
+      "kind": "angle",
+      "points": [
+        "working_shoulder",
+        "working_elbow",
+        "working_wrist"
+      ]
+    },
+    "extendedElbow": {
+      "kind": "angle",
+      "points": [
+        "extended_shoulder",
+        "extended_elbow",
+        "extended_wrist"
+      ]
+    },
+    "handSpread": {
+      "kind": "distance",
+      "points": [
+        "left_wrist",
+        "right_wrist"
+      ],
+      "normalizeBy": "shoulderWidth"
+    },
+    "shoulderHeight": {
+      "kind": "offset",
+      "points": [
+        "mid_wrist",
+        "mid_shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "armLength"
+    },
+    "shoulderAboveFeet": {
+      "kind": "offset",
+      "points": [
+        "mid_ankle",
+        "mid_shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "torsoLength"
+    },
+    "hipLevel": {
+      "kind": "tilt",
+      "points": [
+        "left_hip",
+        "right_hip"
+      ],
+      "reference": "horizontal"
+    }
+  },
+  "gates": [
+    {
+      "metric": "handSpread",
+      "allowedMin": 2.0
+    },
+    {
+      "metric": "shoulderHeight",
+      "allowedMin": 0.05
+    },
+    {
+      "metric": "shoulderAboveFeet",
+      "allowedMax": 0.8
+    }
+  ],
+  "setup": [
+    {
+      "metric": "leftElbow",
+      "allowedMin": 150
+    },
+    {
+      "metric": "rightElbow",
+      "allowedMin": 150
+    }
+  ],
+  "phases": {
+    "signal": "lowestElbow",
+    "attemptBelow": 130,
+    "returnAbove": 140,
+    "minRepMs": 600
+  },
+  "rules": [
+    {
+      "id": "extended_arm_bends",
+      "metric": "extendedElbow",
+      "allowedMin": 145,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Keep your other arm straight"
+    },
+    {
+      "id": "hips_rotating",
+      "metric": "hipLevel",
+      "allowedMax": 12,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Keep your hips level"
+    },
+    {
+      "id": "insufficient_depth",
+      "metric": "workingElbow",
+      "allowedMax": 100,
+      "evaluate": "repMin",
+      "severity": "invalid",
+      "cue": "Lower yourself further"
+    },
+    {
+      "id": "incomplete_lockout",
+      "metric": "lowestElbow",
+      "allowedMin": 150,
+      "evaluate": "repEnd",
+      "severity": "warning",
+      "cue": "Return to straight arms"
+    }
+  ],
+  "variants": {
+    "assisted": {
+      "overrideRules": {
+        "insufficient_depth": {
+          "allowedMax": 115
+        },
+        "extended_arm_bends": {
+          "allowedMin": 125
+        }
+      }
+    }
+  }
+}

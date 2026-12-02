@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 2,
+  "id": "pike_pushup",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "hip",
+    "knee",
+    "ankle",
+    "ear"
+  ],
+  "metrics": {
+    "elbowAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    "hipAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "hip",
+        "ankle"
+      ]
+    },
+    "shoulderHeight": {
+      "kind": "offset",
+      "points": [
+        "wrist",
+        "shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "armLength"
+    },
+    "hipAboveShoulder": {
+      "kind": "offset",
+      "points": [
+        "shoulder",
+        "hip"
+      ],
+      "axis": "up",
+      "normalizeBy": "torsoLength"
+    },
+    "headTravel": {
+      "kind": "offset",
+      "points": [
+        "wrist",
+        "ear"
+      ],
+      "axis": "headward",
+      "normalizeBy": "armLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "shoulderHeight",
+      "allowedMin": 0.05
+    },
+    {
+      "metric": "hipAboveShoulder",
+      "allowedMin": 0.1
+    }
+  ],
+  "setup": [
+    {
+      "metric": "elbowAngle",
+      "allowedMin": 155
+    },
+    {
+      "metric": "hipAngle",
+      "allowedMax": 115
+    }
+  ],
+  "phases": {
+    "signal": "elbowAngle",
+    "attemptBelow": 130,
+    "returnAbove": 140,
+    "minRepMs": 600
+  },
+  "rules": [
+    {
+      "id": "hips_too_low",
+      "metric": "hipAngle",
+      "allowedMax": 120,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Raise your hips into a pike"
+    },
+    {
+      "id": "insufficient_depth",
+      "metric": "elbowAngle",
+      "allowedMax": 100,
+      "evaluate": "repMin",
+      "severity": "invalid",
+      "cue": "Lower your head toward the floor"
+    },
+    {
+      "id": "incomplete_lockout",
+      "metric": "elbowAngle",
+      "allowedMin": 155,
+      "evaluate": "repEnd",
+      "severity": "warning",
+      "cue": "Straighten your arms at the top"
+    },
+    {
+      "id": "head_not_forward",
+      "metric": "headTravel",
+      "allowedMin": 0.1,
+      "evaluate": "atBottom",
+      "severity": "warning",
+      "cue": "Move your head forward past your hands"
+    }
+  ],
+  "variants": {
+    "elevated_feet": {
+      "setup": [
+        {
+          "metric": "elbowAngle",
+          "allowedMin": 155
+        },
+        {
+          "metric": "hipAngle",
+          "allowedMax": 110
+        }
+      ]
+    },
+    "knees_bent": {
+      "metrics": {
+        "hipAngle": {
+          "kind": "angle",
+          "points": [
+            "shoulder",
+            "hip",
+            "knee"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "metric": "elbowAngle",
+          "allowedMin": 155
+        },
+        {
+          "metric": "hipAngle",
+          "allowedMax": 130
+        }
+      ],
+      "overrideRules": {
+        "hips_too_low": {
+          "allowedMax": 135
+        }
+      }
+    }
+  }
+}

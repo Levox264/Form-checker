@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 2,
+  "id": "squat",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "hip",
+    "knee",
+    "ankle",
+    "heel",
+    "toe"
+  ],
+  "metrics": {
+    "kneeAngle": {
+      "kind": "angle",
+      "points": [
+        "hip",
+        "knee",
+        "ankle"
+      ]
+    },
+    "hipAboveKnee": {
+      "kind": "offset",
+      "points": [
+        "knee",
+        "hip"
+      ],
+      "axis": "up",
+      "normalizeBy": "legLength"
+    },
+    "torsoLean": {
+      "kind": "tilt",
+      "points": [
+        "hip",
+        "shoulder"
+      ],
+      "reference": "vertical"
+    },
+    "heelRise": {
+      "kind": "offset",
+      "points": [
+        "toe",
+        "heel"
+      ],
+      "axis": "up",
+      "normalizeBy": "footLength",
+      "relativeToSetup": true
+    },
+    "torsoUp": {
+      "kind": "offset",
+      "points": [
+        "hip",
+        "shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "torsoLength"
+    },
+    "hipAboveAnkle": {
+      "kind": "offset",
+      "points": [
+        "ankle",
+        "hip"
+      ],
+      "axis": "up",
+      "normalizeBy": "legLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "torsoUp",
+      "allowedMin": 0.4
+    },
+    {
+      "metric": "hipAboveAnkle",
+      "allowedMin": 0.1
+    }
+  ],
+  "setup": [
+    {
+      "metric": "kneeAngle",
+      "allowedMin": 160
+    },
+    {
+      "metric": "torsoLean",
+      "allowedMax": 20
+    }
+  ],
+  "phases": {
+    "signal": "kneeAngle",
+    "attemptBelow": 130,
+    "returnAbove": 145,
+    "minRepMs": 600
+  },
+  "rules": [
+    {
+      "id": "insufficient_depth",
+      "metric": "hipAboveKnee",
+      "allowedMax": 0.03,
+      "evaluate": "repMin",
+      "severity": "warning",
+      "cue": "Sit lower, hips to knee height"
+    },
+    {
+      "id": "incomplete_lockout",
+      "metric": "kneeAngle",
+      "allowedMin": 160,
+      "evaluate": "repEnd",
+      "severity": "warning",
+      "cue": "Stand all the way up"
+    },
+    {
+      "id": "heel_lift",
+      "metric": "heelRise",
+      "allowedMax": 0.15,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Keep your heels down"
+    },
+    {
+      "id": "excessive_torso_lean",
+      "metric": "torsoLean",
+      "allowedMax": 55,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Keep your chest up"
+    }
+  ],
+  "variants": {
+    "deep": {
+      "addRules": [
+        {
+          "id": "not_deep",
+          "metric": "kneeAngle",
+          "allowedMax": 75,
+          "evaluate": "repMin",
+          "severity": "warning",
+          "cue": "Go deeper"
+        }
+      ]
+    },
+    "front_view": {
+      "camera": {
+        "view": "front",
+        "orientation": "landscape",
+        "framing": "full_body"
+      },
+      "sides": {
+        "mode": "both"
+      },
+      "landmarks": [
+        "left_shoulder",
+        "right_shoulder",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle"
+      ],
+      "metrics": {
+        "hipHeightChange": {
+          "kind": "offset",
+          "points": [
+            "mid_ankle",
+            "mid_hip"
+          ],
+          "axis": "up",
+          "normalizeBy": "legLength",
+          "relativeToSetup": true
+        },
+        "kneeWidth": {
+          "kind": "widthRatio",
+          "points": [
+            "left_knee",
+            "right_knee"
+          ],
+          "over": [
+            "left_ankle",
+            "right_ankle"
+          ]
+        },
+        "pelvisTilt": {
+          "kind": "tilt",
+          "points": [
+            "left_hip",
+            "right_hip"
+          ],
+          "reference": "horizontal"
+        },
+        "torsoUp": {
+          "kind": "offset",
+          "points": [
+            "mid_hip",
+            "mid_shoulder"
+          ],
+          "axis": "up",
+          "normalizeBy": "torsoLength"
+        },
+        "hipAboveAnkle": {
+          "kind": "offset",
+          "points": [
+            "mid_ankle",
+            "mid_hip"
+          ],
+          "axis": "up",
+          "normalizeBy": "legLength"
+        }
+      },
+      "setup": [
+        {
+          "metric": "pelvisTilt",
+          "allowedMax": 5
+        }
+      ],
+      "phases": {
+        "signal": "hipHeightChange",
+        "attemptBelow": -0.15,
+        "returnAbove": -0.07,
+        "minRepMs": 600
+      },
+      "disableRules": [
+        "insufficient_depth",
+        "incomplete_lockout",
+        "heel_lift",
+        "excessive_torso_lean"
+      ],
+      "addRules": [
+        {
+          "id": "knee_cave",
+          "metric": "kneeWidth",
+          "allowedMin": 0.85,
+          "evaluate": "frame",
+          "severity": "warning",
+          "cue": "Push your knees out"
+        },
+        {
+          "id": "uneven_hips",
+          "metric": "pelvisTilt",
+          "allowedMax": 8,
+          "evaluate": "frame",
+          "severity": "warning",
+          "cue": "Keep your hips level"
+        }
+      ]
+    }
+  }
+}

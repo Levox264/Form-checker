@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 2,
+  "id": "handstand_pushup",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "hip",
+    "knee",
+    "ankle",
+    "ear",
+    "nose"
+  ],
+  "metrics": {
+    "elbowAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": [
+        "wrist",
+        "hip"
+      ],
+      "reference": "vertical"
+    },
+    "archOffset": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": [
+        "shoulder",
+        "ankle"
+      ],
+      "positive": "ventral",
+      "normalizeBy": "torsoLength"
+    },
+    "shoulderHeight": {
+      "kind": "offset",
+      "points": [
+        "wrist",
+        "shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "armLength"
+    },
+    "hipAboveShoulder": {
+      "kind": "offset",
+      "points": [
+        "shoulder",
+        "hip"
+      ],
+      "axis": "up",
+      "normalizeBy": "torsoLength"
+    },
+    "ankleAboveHip": {
+      "kind": "offset",
+      "points": [
+        "hip",
+        "ankle"
+      ],
+      "axis": "up",
+      "normalizeBy": "legLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "shoulderHeight",
+      "allowedMin": 0.05
+    },
+    {
+      "metric": "hipAboveShoulder",
+      "allowedMin": 0.5
+    },
+    {
+      "metric": "ankleAboveHip",
+      "allowedMin": 0.3
+    }
+  ],
+  "setup": [
+    {
+      "metric": "elbowAngle",
+      "allowedMin": 155
+    },
+    {
+      "metric": "bodyTilt",
+      "allowedMax": 15
+    }
+  ],
+  "phases": {
+    "signal": "elbowAngle",
+    "attemptBelow": 130,
+    "returnAbove": 140,
+    "minRepMs": 600
+  },
+  "rules": [
+    {
+      "id": "excessive_back_arch",
+      "metric": "archOffset",
+      "allowedMax": 0.15,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Tuck your ribs and brace"
+    },
+    {
+      "id": "insufficient_depth",
+      "metric": "elbowAngle",
+      "allowedMax": 95,
+      "evaluate": "repMin",
+      "severity": "invalid",
+      "cue": "Lower further"
+    },
+    {
+      "id": "incomplete_lockout",
+      "metric": "elbowAngle",
+      "allowedMin": 160,
+      "evaluate": "repEnd",
+      "severity": "warning",
+      "cue": "Press to straight arms"
+    }
+  ],
+  "variants": {
+    "wall": {
+      "setup": [
+        {
+          "metric": "elbowAngle",
+          "allowedMin": 155
+        },
+        {
+          "metric": "bodyTilt",
+          "allowedMax": 25
+        }
+      ],
+      "overrideRules": {
+        "excessive_back_arch": {
+          "allowedMax": 0.2
+        }
+      }
+    },
+    "freestanding": {}
+  }
+}

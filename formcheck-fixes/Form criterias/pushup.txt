@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 2,
+  "id": "pushup",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "hip",
+    "knee",
+    "ankle"
+  ],
+  "metrics": {
+    "elbowAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    "bodyLine": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": [
+        "shoulder",
+        "ankle"
+      ],
+      "positive": "down",
+      "normalizeBy": "torsoLength"
+    },
+    "hipAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "hip",
+        "ankle"
+      ]
+    },
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": [
+        "shoulder",
+        "ankle"
+      ],
+      "reference": "horizontal"
+    },
+    "shoulderHeight": {
+      "kind": "offset",
+      "points": [
+        "wrist",
+        "shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "armLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "bodyTilt",
+      "allowedMax": 35
+    },
+    {
+      "metric": "shoulderHeight",
+      "allowedMin": 0.05
+    }
+  ],
+  "setup": [
+    {
+      "metric": "elbowAngle",
+      "allowedMin": 155
+    },
+    {
+      "metric": "hipAngle",
+      "allowedMin": 160
+    },
+    {
+      "metric": "bodyLine",
+      "allowedMin": -0.1,
+      "allowedMax": 0.1
+    },
+    {
+      "metric": "shoulderHeight",
+      "allowedMin": 0.7
+    }
+  ],
+  "phases": {
+    "signal": "elbowAngle",
+    "attemptBelow": 130,
+    "returnAbove": 140,
+    "minRepMs": 600
+  },
+  "rules": [
+    {
+      "id": "hip_sag",
+      "metric": "bodyLine",
+      "allowedMax": 0.12,
+      "evaluate": "frame",
+      "severity": "invalid",
+      "cue": "Lift your hips"
+    },
+    {
+      "id": "hip_pike",
+      "metric": "bodyLine",
+      "allowedMin": -0.12,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Lower your hips"
+    },
+    {
+      "id": "insufficient_depth",
+      "metric": "elbowAngle",
+      "allowedMax": 95,
+      "evaluate": "repMin",
+      "severity": "invalid",
+      "cue": "Lower your chest further"
+    },
+    {
+      "id": "incomplete_lockout",
+      "metric": "elbowAngle",
+      "allowedMin": 155,
+      "evaluate": "repEnd",
+      "severity": "warning",
+      "cue": "Straighten your arms at the top"
+    }
+  ],
+  "variants": {
+    "knee": {
+      "metrics": {
+        "bodyLine": {
+          "kind": "lineOffset",
+          "point": "hip",
+          "line": [
+            "shoulder",
+            "knee"
+          ],
+          "positive": "down",
+          "normalizeBy": "torsoLength"
+        },
+        "hipAngle": {
+          "kind": "angle",
+          "points": [
+            "shoulder",
+            "hip",
+            "knee"
+          ]
+        },
+        "bodyTilt": {
+          "kind": "tilt",
+          "points": [
+            "shoulder",
+            "knee"
+          ],
+          "reference": "horizontal"
+        }
+      },
+      "gates": [
+        {
+          "metric": "bodyTilt",
+          "allowedMax": 45
+        },
+        {
+          "metric": "shoulderHeight",
+          "allowedMin": 0.05
+        }
+      ],
+      "landmarks": [
+        "shoulder",
+        "elbow",
+        "wrist",
+        "hip",
+        "knee"
+      ]
+    },
+    "wide": {
+      "overrideRules": {
+        "insufficient_depth": {
+          "allowedMax": 105
+        }
+      }
+    }
+  }
+}

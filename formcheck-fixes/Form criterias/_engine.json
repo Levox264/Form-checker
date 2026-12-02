@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "defaults": {
+    "minVisibility": 0.5,
+    "ruleMinDurationMs": 300,
+    "setupHoldMs": 500,
+    "gateExitMs": 500,
+    "hysteresis": {
+      "angleDeg": 5,
+      "ratio": 0.03
+    },
+    "smoothing": {
+      "method": "one_euro"
+    }
+  }
+}

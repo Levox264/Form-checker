@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 2,
+  "id": "handstand",
+  "type": "hold",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "hip",
+    "knee",
+    "ankle",
+    "ear",
+    "nose"
+  ],
+  "metrics": {
+    "elbowAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": [
+        "hip",
+        "knee",
+        "ankle"
+      ]
+    },
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": [
+        "wrist",
+        "ankle"
+      ],
+      "reference": "vertical"
+    },
+    "archOffset": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": [
+        "shoulder",
+        "ankle"
+      ],
+      "positive": "ventral",
+      "normalizeBy": "torsoLength"
+    },
+    "shoulderHeight": {
+      "kind": "offset",
+      "points": [
+        "wrist",
+        "shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "armLength"
+    },
+    "hipAboveShoulder": {
+      "kind": "offset",
+      "points": [
+        "shoulder",
+        "hip"
+      ],
+      "axis": "up",
+      "normalizeBy": "torsoLength"
+    },
+    "ankleAboveHip": {
+      "kind": "offset",
+      "points": [
+        "hip",
+        "ankle"
+      ],
+      "axis": "up",
+      "normalizeBy": "legLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "shoulderHeight",
+      "allowedMin": 0.7
+    },
+    {
+      "metric": "hipAboveShoulder",
+      "allowedMin": 0.5
+    },
+    {
+      "metric": "ankleAboveHip",
+      "allowedMin": 0.3
+    }
+  ],
+  "setup": [
+    {
+      "metric": "elbowAngle",
+      "allowedMin": 165
+    },
+    {
+      "metric": "bodyTilt",
+      "allowedMax": 15
+    }
+  ],
+  "hold": {
+    "conditions": [
+      {
+        "metric": "bodyTilt",
+        "allowedMax": 15
+      },
+      {
+        "metric": "elbowAngle",
+        "allowedMin": 155
+      }
+    ],
+    "enterMs": 500,
+    "exitMs": 300
+  },
+  "rules": [
+    {
+      "id": "banana_back",
+      "metric": "archOffset",
+      "allowedMax": 0.12,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Bring your ribs in",
+      "minDurationMs": 500
+    },
+    {
+      "id": "bent_elbows",
+      "metric": "elbowAngle",
+      "allowedMin": 165,
+      "evaluate": "frame",
+      "severity": "invalid",
+      "cue": "Keep your arms straight"
+    },
+    {
+      "id": "bent_knees",
+      "metric": "kneeAngle",
+      "allowedMin": 165,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Straighten your legs"
+    }
+  ],
+  "variants": {
+    "wall": {
+      "setup": [
+        {
+          "metric": "elbowAngle",
+          "allowedMin": 165
+        },
+        {
+          "metric": "bodyTilt",
+          "allowedMax": 20
+        }
+      ],
+      "hold": {
+        "conditions": [
+          {
+            "metric": "bodyTilt",
+            "allowedMax": 20
+          },
+          {
+            "metric": "elbowAngle",
+            "allowedMin": 155
+          }
+        ],
+        "enterMs": 500,
+        "exitMs": 300
+      }
+    },
+    "freestanding": {
+      "setup": [
+        {
+          "metric": "elbowAngle",
+          "allowedMin": 165
+        },
+        {
+          "metric": "bodyTilt",
+          "allowedMax": 10
+        }
+      ],
+      "hold": {
+        "conditions": [
+          {
+            "metric": "bodyTilt",
+            "allowedMax": 10
+          },
+          {
+            "metric": "elbowAngle",
+            "allowedMin": 155
+          }
+        ],
+        "enterMs": 500,
+        "exitMs": 300
+      }
+    },
+    "tuck": {
+      "metrics": {
+        "bodyTilt": {
+          "kind": "tilt",
+          "points": [
+            "wrist",
+            "hip"
+          ],
+          "reference": "vertical"
+        }
+      },
+      "gates": [
+        {
+          "metric": "shoulderHeight",
+          "allowedMin": 0.7
+        },
+        {
+          "metric": "hipAboveShoulder",
+          "allowedMin": 0.5
+        }
+      ],
+      "disableRules": [
+        "banana_back"
+      ],
+      "overrideRules": {
+        "bent_knees": {
+          "allowedMin": null,
+          "allowedMax": 110,
+          "cue": "Pull your knees in"
+        }
+      }
+    }
+  }
+}

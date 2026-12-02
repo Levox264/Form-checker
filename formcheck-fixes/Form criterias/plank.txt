@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 2,
+  "id": "plank",
+  "type": "hold",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "hip",
+    "knee",
+    "ankle"
+  ],
+  "metrics": {
+    "bodyLine": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": [
+        "shoulder",
+        "ankle"
+      ],
+      "positive": "down",
+      "normalizeBy": "torsoLength"
+    },
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": [
+        "shoulder",
+        "ankle"
+      ],
+      "reference": "horizontal"
+    },
+    "elbowAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    "shoulderAngle": {
+      "kind": "angle",
+      "points": [
+        "hip",
+        "shoulder",
+        "elbow"
+      ]
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": [
+        "hip",
+        "knee",
+        "ankle"
+      ]
+    },
+    "shoulderHeight": {
+      "kind": "offset",
+      "points": [
+        "elbow",
+        "shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "upperArmLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "bodyTilt",
+      "allowedMax": 30
+    },
+    {
+      "metric": "shoulderHeight",
+      "allowedMin": 0.5
+    }
+  ],
+  "setup": [
+    {
+      "metric": "elbowAngle",
+      "allowedMin": 70,
+      "allowedMax": 110
+    },
+    {
+      "metric": "bodyLine",
+      "allowedMin": -0.1,
+      "allowedMax": 0.1
+    }
+  ],
+  "hold": {
+    "conditions": [
+      {
+        "metric": "bodyLine",
+        "allowedMin": -0.2,
+        "allowedMax": 0.2
+      }
+    ],
+    "enterMs": 500,
+    "exitMs": 300
+  },
+  "rules": [
+    {
+      "id": "hip_sag",
+      "metric": "bodyLine",
+      "allowedMax": 0.12,
+      "evaluate": "frame",
+      "severity": "invalid",
+      "cue": "Lift your hips"
+    },
+    {
+      "id": "hip_pike",
+      "metric": "bodyLine",
+      "allowedMin": -0.12,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Lower your hips"
+    },
+    {
+      "id": "shoulders_not_over_elbows",
+      "metric": "shoulderAngle",
+      "allowedMin": 65,
+      "allowedMax": 105,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Stack your shoulders over your elbows"
+    },
+    {
+      "id": "bent_knees",
+      "metric": "kneeAngle",
+      "allowedMin": 160,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Straighten your legs"
+    }
+  ],
+  "variants": {
+    "high_plank": {
+      "metrics": {
+        "shoulderHeight": {
+          "kind": "offset",
+          "points": [
+            "wrist",
+            "shoulder"
+          ],
+          "axis": "up",
+          "normalizeBy": "armLength"
+        }
+      },
+      "gates": [
+        {
+          "metric": "bodyTilt",
+          "allowedMax": 35
+        },
+        {
+          "metric": "shoulderHeight",
+          "allowedMin": 0.7
+        }
+      ],
+      "setup": [
+        {
+          "metric": "elbowAngle",
+          "allowedMin": 155
+        },
+        {
+          "metric": "bodyLine",
+          "allowedMin": -0.1,
+          "allowedMax": 0.1
+        }
+      ],
+      "overrideRules": {
+        "shoulders_not_over_elbows": {
+          "cue": "Stack your shoulders over your hands"
+        }
+      },
+      "addRules": [
+        {
+          "id": "bent_elbows",
+          "metric": "elbowAngle",
+          "allowedMin": 160,
+          "evaluate": "frame",
+          "severity": "warning",
+          "cue": "Keep your arms straight"
+        }
+      ]
+    },
+    "side_plank": {
+      "camera": {
+        "view": "front",
+        "orientation": "landscape",
+        "framing": "full_body"
+      },
+      "sides": {
+        "mode": "lower"
+      },
+      "landmarks": [
+        "shoulder",
+        "elbow",
+        "hip",
+        "knee",
+        "ankle"
+      ],
+      "metrics": {
+        "bodyTilt": {
+          "kind": "tilt",
+          "points": [
+            "shoulder",
+            "ankle"
+          ],
+          "reference": "horizontal"
+        }
+      },
+      "gates": [
+        {
+          "metric": "bodyTilt",
+          "allowedMax": 40
+        },
+        {
+          "metric": "shoulderHeight",
+          "allowedMin": 0.5
+        }
+      ],
+      "setup": [
+        {
+          "metric": "bodyLine",
+          "allowedMin": -0.1,
+          "allowedMax": 0.1
+        }
+      ],
+      "disableRules": [
+        "shoulders_not_over_elbows"
+      ]
+    }
+  }
+}

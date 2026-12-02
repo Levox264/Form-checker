@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 2,
+  "id": "dip",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "hip",
+    "knee",
+    "ankle"
+  ],
+  "metrics": {
+    "elbowAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    "torsoLean": {
+      "kind": "tilt",
+      "points": [
+        "hip",
+        "shoulder"
+      ],
+      "reference": "vertical"
+    },
+    "shoulderHeight": {
+      "kind": "offset",
+      "points": [
+        "wrist",
+        "shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "armLength"
+    },
+    "feetClear": {
+      "kind": "offset",
+      "points": [
+        "floor",
+        "ankle"
+      ],
+      "axis": "up",
+      "normalizeBy": "legLength"
+    },
+    "bodySwing": {
+      "kind": "range",
+      "of": "torsoLean",
+      "windowMs": 1000
+    }
+  },
+  "gates": [
+    {
+      "metric": "shoulderHeight",
+      "allowedMin": 0.05
+    },
+    {
+      "metric": "feetClear",
+      "allowedMin": 0.15
+    }
+  ],
+  "setup": [
+    {
+      "metric": "elbowAngle",
+      "allowedMin": 155
+    },
+    {
+      "metric": "shoulderHeight",
+      "allowedMin": 0.7
+    }
+  ],
+  "phases": {
+    "signal": "elbowAngle",
+    "attemptBelow": 130,
+    "returnAbove": 140,
+    "minRepMs": 600
+  },
+  "rules": [
+    {
+      "id": "insufficient_depth",
+      "metric": "elbowAngle",
+      "allowedMax": 100,
+      "evaluate": "repMin",
+      "severity": "invalid",
+      "cue": "Lower further, within a comfortable range"
+    },
+    {
+      "id": "incomplete_lockout",
+      "metric": "elbowAngle",
+      "allowedMin": 160,
+      "evaluate": "repEnd",
+      "severity": "warning",
+      "cue": "Straighten your arms at the top"
+    },
+    {
+      "id": "excessive_forward_lean",
+      "metric": "torsoLean",
+      "allowedMax": 50,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Control your forward lean"
+    },
+    {
+      "id": "excessive_swing",
+      "metric": "bodySwing",
+      "allowedMax": 25,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Stop swinging"
+    }
+  ],
+  "variants": {
+    "chest_dip": {
+      "addRules": [
+        {
+          "id": "not_leaning",
+          "metric": "torsoLean",
+          "allowedMin": 15,
+          "evaluate": "atBottom",
+          "severity": "warning",
+          "cue": "Lean your chest forward"
+        }
+      ]
+    },
+    "triceps_dip": {
+      "overrideRules": {
+        "excessive_forward_lean": {
+          "allowedMax": 25,
+          "cue": "Stay more upright"
+        }
+      }
+    },
+    "assisted": {
+      "overrideRules": {
+        "insufficient_depth": {
+          "allowedMax": 110
+        }
+      },
+      "gates": [
+        {
+          "metric": "shoulderHeight",
+          "allowedMin": 0.05
+        }
+      ]
+    }
+  }
+}

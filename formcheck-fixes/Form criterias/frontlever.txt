@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 2,
+  "id": "front_lever",
+  "type": "hold",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "hip",
+    "knee",
+    "ankle"
+  ],
+  "metrics": {
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": [
+        "shoulder",
+        "ankle"
+      ],
+      "reference": "horizontal"
+    },
+    "hipOffset": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": [
+        "shoulder",
+        "ankle"
+      ],
+      "positive": "down",
+      "normalizeBy": "torsoLength"
+    },
+    "elbowAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": [
+        "hip",
+        "knee",
+        "ankle"
+      ]
+    },
+    "handHeight": {
+      "kind": "offset",
+      "points": [
+        "shoulder",
+        "wrist"
+      ],
+      "axis": "up",
+      "normalizeBy": "armLength"
+    },
+    "hipClear": {
+      "kind": "offset",
+      "points": [
+        "floor",
+        "hip"
+      ],
+      "axis": "up",
+      "normalizeBy": "legLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "handHeight",
+      "allowedMin": 0.4
+    },
+    {
+      "metric": "hipClear",
+      "allowedMin": 0.3
+    }
+  ],
+  "setup": [
+    {
+      "metric": "elbowAngle",
+      "allowedMin": 165
+    },
+    {
+      "metric": "bodyTilt",
+      "allowedMax": 30
+    }
+  ],
+  "hold": {
+    "conditions": [
+      {
+        "metric": "bodyTilt",
+        "allowedMax": 20
+      },
+      {
+        "metric": "elbowAngle",
+        "allowedMin": 155
+      }
+    ],
+    "enterMs": 500,
+    "exitMs": 300
+  },
+  "rules": [
+    {
+      "id": "hips_dropping",
+      "metric": "hipOffset",
+      "allowedMax": 0.1,
+      "evaluate": "frame",
+      "severity": "invalid",
+      "cue": "Lift your hips"
+    },
+    {
+      "id": "hips_high",
+      "metric": "hipOffset",
+      "allowedMin": -0.12,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Lower your hips into line"
+    },
+    {
+      "id": "bent_elbows",
+      "metric": "elbowAngle",
+      "allowedMin": 165,
+      "evaluate": "frame",
+      "severity": "invalid",
+      "cue": "Keep your arms straight"
+    },
+    {
+      "id": "bent_knees",
+      "metric": "kneeAngle",
+      "allowedMin": 165,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Straighten your legs"
+    },
+    {
+      "id": "body_not_horizontal",
+      "metric": "bodyTilt",
+      "allowedMax": 10,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Bring your body level"
+    }
+  ],
+  "variants": {
+    "tuck": {
+      "metrics": {
+        "bodyTilt": {
+          "kind": "tilt",
+          "points": [
+            "shoulder",
+            "hip"
+          ],
+          "reference": "horizontal"
+        }
+      },
+      "disableRules": [
+        "hips_dropping",
+        "hips_high"
+      ],
+      "overrideRules": {
+        "bent_knees": {
+          "allowedMin": null,
+          "allowedMax": 120,
+          "cue": "Hold your tuck shape"
+        }
+      }
+    },
+    "advanced_tuck": {
+      "metrics": {
+        "bodyTilt": {
+          "kind": "tilt",
+          "points": [
+            "shoulder",
+            "hip"
+          ],
+          "reference": "horizontal"
+        }
+      },
+      "disableRules": [
+        "hips_dropping",
+        "hips_high"
+      ],
+      "overrideRules": {
+        "bent_knees": {
+          "allowedMin": 75,
+          "allowedMax": 140,
+          "cue": "Hold your tuck shape"
+        }
+      }
+    },
+    "straddle": {
+      "sides": {
+        "mode": "mid"
+      }
+    },
+    "one_leg": {
+      "sides": {
+        "mode": "both"
+      },
+      "landmarks": [
+        "shoulder",
+        "elbow",
+        "wrist",
+        "hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle"
+      ],
+      "metrics": {
+        "leftKnee": {
+          "kind": "angle",
+          "points": [
+            "hip",
+            "left_knee",
+            "left_ankle"
+          ]
+        },
+        "rightKnee": {
+          "kind": "angle",
+          "points": [
+            "hip",
+            "right_knee",
+            "right_ankle"
+          ]
+        },
+        "kneeAngle": {
+          "kind": "max",
+          "of": [
+            "leftKnee",
+            "rightKnee"
+          ]
+        },
+        "bentKnee": {
+          "kind": "min",
+          "of": [
+            "leftKnee",
+            "rightKnee"
+          ]
+        },
+        "bodyTilt": {
+          "kind": "tilt",
+          "points": [
+            "shoulder",
+            "hip"
+          ],
+          "reference": "horizontal"
+        }
+      },
+      "disableRules": [
+        "hips_dropping",
+        "hips_high"
+      ],
+      "addRules": [
+        {
+          "id": "second_leg_not_tucked",
+          "metric": "bentKnee",
+          "allowedMax": 110,
+          "evaluate": "frame",
+          "severity": "warning",
+          "cue": "Keep one knee tucked"
+        }
+      ]
+    },
+    "full": {}
+  }
+}

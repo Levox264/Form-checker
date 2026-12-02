@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 2,
+  "id": "pullup",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "hip",
+    "knee",
+    "ankle",
+    "mouth"
+  ],
+  "metrics": {
+    "elbowAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    "mouthAboveBar": {
+      "kind": "offset",
+      "points": [
+        "bar",
+        "mouth"
+      ],
+      "axis": "up",
+      "normalizeBy": "torsoLength"
+    },
+    "bodySwing": {
+      "kind": "tilt",
+      "points": [
+        "shoulder",
+        "hip"
+      ],
+      "reference": "vertical"
+    },
+    "handHeight": {
+      "kind": "offset",
+      "points": [
+        "shoulder",
+        "wrist"
+      ],
+      "axis": "up",
+      "normalizeBy": "armLength"
+    },
+    "feetClear": {
+      "kind": "offset",
+      "points": [
+        "floor",
+        "ankle"
+      ],
+      "axis": "up",
+      "normalizeBy": "legLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "handHeight",
+      "allowedMin": 0.0
+    },
+    {
+      "metric": "feetClear",
+      "allowedMin": 0.15
+    }
+  ],
+  "setup": [
+    {
+      "metric": "elbowAngle",
+      "allowedMin": 155
+    },
+    {
+      "metric": "handHeight",
+      "allowedMin": 0.7
+    }
+  ],
+  "phases": {
+    "signal": "elbowAngle",
+    "attemptBelow": 120,
+    "returnAbove": 140,
+    "minRepMs": 600
+  },
+  "rules": [
+    {
+      "id": "chin_below_bar",
+      "metric": "mouthAboveBar",
+      "allowedMin": 0.08,
+      "evaluate": "repMax",
+      "severity": "invalid",
+      "cue": "Pull your chin over the bar"
+    },
+    {
+      "id": "incomplete_hang",
+      "metric": "elbowAngle",
+      "allowedMin": 155,
+      "evaluate": "repEnd",
+      "severity": "warning",
+      "cue": "Straighten your arms at the bottom"
+    },
+    {
+      "id": "excessive_swing",
+      "metric": "bodySwing",
+      "allowedMax": 20,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Control your swing"
+    }
+  ],
+  "variants": {
+    "chinup": {},
+    "neutral": {},
+    "assisted": {
+      "overrideRules": {
+        "chin_below_bar": {
+          "allowedMin": 0.0
+        }
+      },
+      "gates": [
+        {
+          "metric": "handHeight",
+          "allowedMin": 0.0
+        }
+      ]
+    }
+  }
+}

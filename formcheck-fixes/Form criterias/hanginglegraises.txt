@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 2,
+  "id": "hanging_leg_raise",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "near"
+  },
+  "landmarks": [
+    "shoulder",
+    "elbow",
+    "wrist",
+    "hip",
+    "knee",
+    "ankle",
+    "toe"
+  ],
+  "metrics": {
+    "hipAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "hip",
+        "ankle"
+      ]
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": [
+        "hip",
+        "knee",
+        "ankle"
+      ]
+    },
+    "elbowAngle": {
+      "kind": "angle",
+      "points": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    "bodySwing": {
+      "kind": "tilt",
+      "points": [
+        "shoulder",
+        "hip"
+      ],
+      "reference": "vertical"
+    },
+    "handHeight": {
+      "kind": "offset",
+      "points": [
+        "shoulder",
+        "wrist"
+      ],
+      "axis": "up",
+      "normalizeBy": "armLength"
+    },
+    "feetClear": {
+      "kind": "offset",
+      "points": [
+        "floor",
+        "ankle"
+      ],
+      "axis": "up",
+      "normalizeBy": "legLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "handHeight",
+      "allowedMin": 0.5
+    },
+    {
+      "metric": "feetClear",
+      "allowedMin": 0.15
+    }
+  ],
+  "setup": [
+    {
+      "metric": "hipAngle",
+      "allowedMin": 155
+    },
+    {
+      "metric": "kneeAngle",
+      "allowedMin": 150
+    },
+    {
+      "metric": "elbowAngle",
+      "allowedMin": 155
+    }
+  ],
+  "phases": {
+    "signal": "hipAngle",
+    "attemptBelow": 135,
+    "returnAbove": 145,
+    "minRepMs": 600
+  },
+  "rules": [
+    {
+      "id": "insufficient_height",
+      "metric": "hipAngle",
+      "allowedMax": 95,
+      "evaluate": "repMin",
+      "severity": "invalid",
+      "cue": "Raise your legs higher"
+    },
+    {
+      "id": "incomplete_return",
+      "metric": "hipAngle",
+      "allowedMin": 155,
+      "evaluate": "repEnd",
+      "severity": "warning",
+      "cue": "Lower your legs fully"
+    },
+    {
+      "id": "bent_knees",
+      "metric": "kneeAngle",
+      "allowedMin": 150,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Straighten your legs"
+    },
+    {
+      "id": "bent_elbows",
+      "metric": "elbowAngle",
+      "allowedMin": 155,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Keep your arms straight"
+    },
+    {
+      "id": "excessive_swing",
+      "metric": "bodySwing",
+      "allowedMax": 20,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Stop swinging"
+    }
+  ],
+  "variants": {
+    "knee_raise": {
+      "metrics": {
+        "hipAngle": {
+          "kind": "angle",
+          "points": [
+            "shoulder",
+            "hip",
+            "knee"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "metric": "hipAngle",
+          "allowedMin": 155
+        },
+        {
+          "metric": "elbowAngle",
+          "allowedMin": 155
+        }
+      ],
+      "disableRules": [
+        "bent_knees"
+      ],
+      "addRules": [
+        {
+          "id": "knees_not_tucked",
+          "metric": "kneeAngle",
+          "allowedMax": 110,
+          "evaluate": "atBottom",
+          "severity": "warning",
+          "cue": "Bend your knees as you raise"
+        }
+      ]
+    },
+    "strict_toes_to_bar": {
+      "metrics": {
+        "toeToBar": {
+          "kind": "distance",
+          "points": [
+            "toe",
+            "bar"
+          ],
+          "normalizeBy": "torsoLength"
+        }
+      },
+      "overrideRules": {
+        "insufficient_height": {
+          "allowedMax": 50
+        },
+        "excessive_swing": {
+          "allowedMax": 35
+        }
+      },
+      "addRules": [
+        {
+          "id": "toes_miss_bar",
+          "metric": "toeToBar",
+          "allowedMax": 0.25,
+          "evaluate": "repMin",
+          "severity": "invalid",
+          "cue": "Touch your toes to the bar"
+        }
+      ]
+    }
+  }
+}

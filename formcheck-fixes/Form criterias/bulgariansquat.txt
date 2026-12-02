@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "id": "bulgarian_split_squat",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "framing": "full_body"
+  },
+  "sides": {
+    "mode": "front_rear",
+    "frontLeg": "leg with the lower ankle during setup"
+  },
+  "landmarks": [
+    "shoulder",
+    "front_hip",
+    "front_knee",
+    "front_ankle",
+    "front_heel",
+    "front_toe",
+    "rear_ankle"
+  ],
+  "metrics": {
+    "frontKneeAngle": {
+      "kind": "angle",
+      "points": [
+        "front_hip",
+        "front_knee",
+        "front_ankle"
+      ]
+    },
+    "torsoLean": {
+      "kind": "tilt",
+      "points": [
+        "front_hip",
+        "shoulder"
+      ],
+      "reference": "vertical"
+    },
+    "heelRise": {
+      "kind": "offset",
+      "points": [
+        "front_toe",
+        "front_heel"
+      ],
+      "axis": "up",
+      "normalizeBy": "footLength",
+      "relativeToSetup": true
+    },
+    "rearFootRaised": {
+      "kind": "offset",
+      "points": [
+        "front_ankle",
+        "rear_ankle"
+      ],
+      "axis": "up",
+      "normalizeBy": "legLength"
+    },
+    "torsoUp": {
+      "kind": "offset",
+      "points": [
+        "front_hip",
+        "shoulder"
+      ],
+      "axis": "up",
+      "normalizeBy": "torsoLength"
+    }
+  },
+  "gates": [
+    {
+      "metric": "rearFootRaised",
+      "allowedMin": 0.2
+    },
+    {
+      "metric": "torsoUp",
+      "allowedMin": 0.4
+    }
+  ],
+  "setup": [
+    {
+      "metric": "frontKneeAngle",
+      "allowedMin": 150
+    }
+  ],
+  "phases": {
+    "signal": "frontKneeAngle",
+    "attemptBelow": 130,
+    "returnAbove": 140,
+    "minRepMs": 600
+  },
+  "rules": [
+    {
+      "id": "front_heel_lift",
+      "metric": "heelRise",
+      "allowedMax": 0.15,
+      "evaluate": "frame",
+      "severity": "invalid",
+      "cue": "Keep your front heel down"
+    },
+    {
+      "id": "insufficient_depth",
+      "metric": "frontKneeAngle",
+      "allowedMax": 100,
+      "evaluate": "repMin",
+      "severity": "warning",
+      "cue": "Lower your back knee toward the floor"
+    },
+    {
+      "id": "incomplete_lockout",
+      "metric": "frontKneeAngle",
+      "allowedMin": 150,
+      "evaluate": "repEnd",
+      "severity": "warning",
+      "cue": "Stand up fully"
+    },
+    {
+      "id": "excessive_torso_lean",
+      "metric": "torsoLean",
+      "allowedMax": 45,
+      "evaluate": "frame",
+      "severity": "warning",
+      "cue": "Control your torso lean"
+    }
+  ],
+  "variants": {
+    "bodyweight": {},
+    "weighted": {}
+  }
+}
