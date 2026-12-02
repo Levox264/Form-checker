@@ -1,0 +1,106 @@
+{
+  "id": "front_lever",
+  "type": "hold",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "distance": "full_body",
+    "visibility": ["bar", "shoulders", "hips", "knees", "ankles"]
+  },
+  "landmarks": [
+    "shoulder", "elbow", "wrist",
+    "hip", "knee", "ankle"
+  ],
+  "metrics": {
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": ["shoulder", "ankle"],
+      "reference": "horizontal"
+    },
+    "hipOffset": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": ["shoulder", "ankle"],
+      "normalizeBy": "torsoLength"
+    },
+    "elbowAngle": {
+      "kind": "angle",
+      "points": ["shoulder", "elbow", "wrist"]
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": ["hip", "knee", "ankle"]
+    }
+  },
+  "setup": [
+    {"metric": "elbowAngle", "min": 165},
+    {"metric": "bodyTilt", "max": 30}
+  ],
+  "phases": {
+    "signal": "bodyTilt",
+    "hold": {"max": 10},
+    "sequence": ["hold"]
+  },
+  "rules": [
+    {
+      "id": "hips_dropping",
+      "metric": "hipOffset",
+      "max": 0.10,
+      "phase": "hold",
+      "minDurationMs": 300,
+      "severity": "invalid",
+      "cue": "Keep your hips level with your shoulders"
+    },
+    {
+      "id": "bent_elbows",
+      "metric": "elbowAngle",
+      "min": 165,
+      "phase": "hold",
+      "severity": "invalid",
+      "cue": "Keep your arms straight"
+    },
+    {
+      "id": "bent_knees",
+      "metric": "kneeAngle",
+      "min": 165,
+      "phase": "hold",
+      "severity": "warning",
+      "cue": "Straighten your legs"
+    },
+    {
+      "id": "body_not_horizontal",
+      "metric": "bodyTilt",
+      "max": 10,
+      "phase": "hold",
+      "severity": "warning",
+      "cue": "Bring your body closer to horizontal"
+    }
+  ],
+  "variants": {
+    "tuck": {
+      "rules": {
+        "kneeAngle": {"max": 120}
+      }
+    },
+    "advanced_tuck": {
+      "rules": {
+        "kneeAngle": {"max": 140}
+      }
+    },
+    "straddle": {
+      "landmarks": [
+        "shoulder", "elbow", "wrist",
+        "hip", "left_knee", "right_knee",
+        "left_ankle", "right_ankle"
+      ]
+    },
+    "one_leg": {
+      "workingSide": "left_or_right"
+    },
+    "full": {
+      "rules": {
+        "kneeAngle": {"min": 165}
+      }
+    }
+  }
+}

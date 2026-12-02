@@ -1,0 +1,93 @@
+{
+  "id": "pushup",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "distance": "full_body",
+    "visibility": ["near_arm", "torso", "legs"]
+  },
+  "landmarks": ["shoulder", "elbow", "wrist", "hip", "knee", "ankle"],
+  "metrics": {
+    "elbowAngle": {
+      "kind": "angle",
+      "points": ["shoulder", "elbow", "wrist"]
+    },
+    "bodyLine": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": ["shoulder", "ankle"],
+      "normalizeBy": "torsoLength"
+    },
+    "shoulderHipAngle": {
+      "kind": "angle",
+      "points": ["shoulder", "hip", "ankle"]
+    }
+  },
+  "setup": [
+    {"metric": "elbowAngle", "min": 155},
+    {"metric": "shoulderHipAngle", "min": 165},
+    {"metric": "bodyLine", "min": -0.10, "max": 0.10}
+  ],
+  "phases": {
+    "signal": "elbowAngle",
+    "top": {"min": 155},
+    "bottom": {"max": 95},
+    "sequence": ["top", "bottom", "top"],
+    "minPhaseDurationMs": 150
+  },
+  "rules": [
+    {
+      "id": "hip_sag",
+      "metric": "bodyLine",
+      "max": 0.12,
+      "phase": "all",
+      "minDurationMs": 300,
+      "severity": "invalid",
+      "cue": "Keep your hips aligned with your body"
+    },
+    {
+      "id": "hip_pike",
+      "metric": "bodyLine",
+      "min": -0.12,
+      "phase": "all",
+      "minDurationMs": 300,
+      "severity": "warning",
+      "cue": "Lower your hips"
+    },
+    {
+      "id": "insufficient_depth",
+      "metric": "elbowAngle",
+      "min": 95,
+      "phase": "bottom",
+      "severity": "invalid",
+      "cue": "Lower your chest further"
+    },
+    {
+      "id": "incomplete_lockout",
+      "metric": "elbowAngle",
+      "max": 155,
+      "phase": "top",
+      "severity": "warning",
+      "cue": "Extend your arms at the top"
+    }
+  ],
+  "variants": {
+    "knee": {
+      "landmarks": ["shoulder", "elbow", "wrist", "hip", "knee"],
+      "metrics": {
+        "bodyLine": {
+          "kind": "lineOffset",
+          "point": "hip",
+          "line": ["shoulder", "knee"],
+          "normalizeBy": "torsoLength"
+        }
+      }
+    },
+    "wide": {
+      "rules": {
+        "elbowAngle": {"bottomMax": 105}
+      }
+    }
+  }
+}

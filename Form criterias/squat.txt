@@ -1,0 +1,104 @@
+{
+  "id": "squat",
+  "type": "reps",
+  "camera": {
+    "view": "front_3_4",
+    "orientation": "landscape",
+    "distance": "full_body",
+    "visibility": ["both_legs", "hips", "feet"]
+  },
+  "landmarks": [
+    "left_hip", "right_hip",
+    "left_knee", "right_knee",
+    "left_ankle", "right_ankle",
+    "left_heel", "right_heel",
+    "left_toe", "right_toe",
+    "shoulder"
+  ],
+  "metrics": {
+    "leftKneeAngle": {
+      "kind": "angle",
+      "points": ["left_hip", "left_knee", "left_ankle"]
+    },
+    "rightKneeAngle": {
+      "kind": "angle",
+      "points": ["right_hip", "right_knee", "right_ankle"]
+    },
+    "leftHipAngle": {
+      "kind": "angle",
+      "points": ["left_shoulder", "left_hip", "left_knee"]
+    },
+    "rightHipAngle": {
+      "kind": "angle",
+      "points": ["right_shoulder", "right_hip", "right_knee"]
+    },
+    "heelLift": {
+      "kind": "distance",
+      "points": ["heel", "floor"],
+      "normalizeBy": "footLength"
+    },
+    "kneeAlignment": {
+      "kind": "lineOffset",
+      "point": "knee",
+      "line": ["hip", "ankle"],
+      "normalizeBy": "legLength"
+    }
+  },
+  "setup": [
+    {"metric": "leftKneeAngle", "min": 155},
+    {"metric": "rightKneeAngle", "min": 155}
+  ],
+  "phases": {
+    "signal": "leftKneeAngle",
+    "top": {"min": 155},
+    "bottom": {"max": 100},
+    "sequence": ["top", "bottom", "top"]
+  },
+  "rules": [
+    {
+      "id": "heel_lift",
+      "metric": "heelLift",
+      "max": 0.05,
+      "phase": "all",
+      "severity": "warning",
+      "cue": "Keep your heels grounded"
+    },
+    {
+      "id": "knee_collapse",
+      "metric": "kneeAlignment",
+      "max": 0.12,
+      "phase": "all",
+      "severity": "warning",
+      "cue": "Keep your knees tracking over your toes"
+    },
+    {
+      "id": "insufficient_depth",
+      "metric": "leftKneeAngle",
+      "min": 100,
+      "phase": "bottom",
+      "severity": "warning",
+      "cue": "Lower into a comfortable squat depth"
+    },
+    {
+      "id": "asymmetry",
+      "metric": "leftKneeAngle",
+      "maxDifference": 15,
+      "compareWith": "rightKneeAngle",
+      "phase": "all",
+      "severity": "warning",
+      "cue": "Distribute movement evenly between both legs"
+    }
+  ],
+  "variants": {
+    "deep": {
+      "phases": {
+        "bottom": {"max": 85}
+      }
+    },
+    "box": {
+      "setup": [
+        {"metric": "boxContact", "required": true}
+      ]
+    }
+  }
+}

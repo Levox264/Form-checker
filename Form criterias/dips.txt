@@ -1,0 +1,80 @@
+{
+  "id": "dip",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "distance": "full_body"
+  },
+  "landmarks": [
+    "shoulder", "elbow", "wrist",
+    "hip", "knee", "ankle"
+  ],
+  "metrics": {
+    "elbowAngle": {
+      "kind": "angle",
+      "points": ["shoulder", "elbow", "wrist"]
+    },
+    "shoulderAngle": {
+      "kind": "angle",
+      "points": ["hip", "shoulder", "elbow"]
+    },
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": ["shoulder", "hip"],
+      "reference": "vertical"
+    }
+  },
+  "setup": [
+    {"metric": "elbowAngle", "min": 155}
+  ],
+  "phases": {
+    "signal": "elbowAngle",
+    "top": {"min": 155},
+    "bottom": {"max": 100},
+    "sequence": ["top", "bottom", "top"]
+  },
+  "rules": [
+    {
+      "id": "insufficient_depth",
+      "metric": "elbowAngle",
+      "min": 100,
+      "phase": "bottom",
+      "severity": "invalid",
+      "cue": "Lower yourself within a comfortable range"
+    },
+    {
+      "id": "incomplete_lockout",
+      "metric": "elbowAngle",
+      "max": 155,
+      "phase": "top",
+      "severity": "warning",
+      "cue": "Extend your arms at the top"
+    },
+    {
+      "id": "excessive_forward_lean",
+      "metric": "bodyTilt",
+      "max": 50,
+      "phase": "all",
+      "severity": "warning",
+      "cue": "Maintain a controlled torso position"
+    }
+  ],
+  "variants": {
+    "chest_dip": {
+      "metrics": {
+        "bodyTilt": {"target": 20}
+      }
+    },
+    "triceps_dip": {
+      "metrics": {
+        "bodyTilt": {"target": 5}
+      }
+    },
+    "assisted": {
+      "rules": {
+        "elbowAngle": {"bottomMin": 110}
+      }
+    }
+  }
+}

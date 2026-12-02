@@ -1,0 +1,87 @@
+{
+  "id": "handstand",
+  "type": "hold",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "distance": "full_body"
+  },
+  "landmarks": [
+    "shoulder", "elbow", "wrist",
+    "hip", "knee", "ankle", "ear"
+  ],
+  "metrics": {
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": ["wrist", "ankle"],
+      "reference": "vertical"
+    },
+    "elbowAngle": {
+      "kind": "angle",
+      "points": ["shoulder", "elbow", "wrist"]
+    },
+    "hipOffset": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": ["shoulder", "ankle"],
+      "normalizeBy": "torsoLength"
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": ["hip", "knee", "ankle"]
+    }
+  },
+  "setup": [
+    {"metric": "elbowAngle", "min": 165},
+    {"metric": "bodyTilt", "max": 15}
+  ],
+  "phases": {
+    "signal": "bodyTilt",
+    "hold": {"max": 15},
+    "sequence": ["hold"]
+  },
+  "rules": [
+    {
+      "id": "banana_back",
+      "metric": "hipOffset",
+      "max": 0.12,
+      "phase": "hold",
+      "minDurationMs": 500,
+      "severity": "warning",
+      "cue": "Bring your ribs in and align your hips"
+    },
+    {
+      "id": "bent_elbows",
+      "metric": "elbowAngle",
+      "min": 165,
+      "phase": "hold",
+      "severity": "invalid",
+      "cue": "Keep your arms straight"
+    },
+    {
+      "id": "bent_knees",
+      "metric": "kneeAngle",
+      "min": 165,
+      "phase": "hold",
+      "severity": "warning",
+      "cue": "Straighten your legs"
+    }
+  ],
+  "variants": {
+    "wall": {
+      "setup": [
+        {"metric": "bodyTilt", "max": 20}
+      ]
+    },
+    "freestanding": {
+      "rules": {
+        "bodyTilt": {"max": 10}
+      }
+    },
+    "tuck": {
+      "rules": {
+        "kneeAngle": {"min": 60}
+      }
+    }
+  }
+}

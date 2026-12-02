@@ -1,0 +1,84 @@
+{
+  "id": "hanging_leg_raise",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "distance": "full_body",
+    "visibility": ["bar", "arms", "torso", "legs"]
+  },
+  "landmarks": [
+    "shoulder", "elbow", "wrist",
+    "hip", "knee", "ankle"
+  ],
+  "metrics": {
+    "hipAngle": {
+      "kind": "angle",
+      "points": ["shoulder", "hip", "ankle"]
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": ["hip", "knee", "ankle"]
+    },
+    "bodySwing": {
+      "kind": "tilt",
+      "points": ["shoulder", "hip"],
+      "reference": "vertical"
+    },
+    "shoulderAngle": {
+      "kind": "angle",
+      "points": ["hip", "shoulder", "elbow"]
+    }
+  },
+  "setup": [
+    {"metric": "hipAngle", "min": 155},
+    {"metric": "kneeAngle", "min": 150}
+  ],
+  "phases": {
+    "signal": "hipAngle",
+    "bottom": {"min": 155},
+    "top": {"max": 90},
+    "sequence": ["bottom", "top", "bottom"]
+  },
+  "rules": [
+    {
+      "id": "excessive_swing",
+      "metric": "bodySwing",
+      "max": 20,
+      "phase": "all",
+      "severity": "warning",
+      "cue": "Stop swinging and stabilize your body"
+    },
+    {
+      "id": "insufficient_height",
+      "metric": "hipAngle",
+      "min": 90,
+      "phase": "top",
+      "severity": "invalid",
+      "cue": "Raise your legs higher"
+    },
+    {
+      "id": "bent_knees",
+      "metric": "kneeAngle",
+      "min": 150,
+      "phase": "all",
+      "severity": "warning",
+      "cue": "Straighten your legs"
+    }
+  ],
+  "variants": {
+    "knee_raise": {
+      "metrics": {
+        "kneeAngle": {"kind": "angle"}
+      },
+      "rules": {
+        "kneeAngle": {"topMax": 90}
+      }
+    },
+    "strict_toes_to_bar": {
+      "phases": {
+        "top": {"max": 20}
+      }
+    }
+  }
+}

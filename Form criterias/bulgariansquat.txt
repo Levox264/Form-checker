@@ -1,0 +1,82 @@
+{
+  "id": "bulgarian_split_squat",
+  "type": "reps",
+  "camera": {
+    "view": "side_3_4",
+    "orientation": "landscape",
+    "distance": "full_body",
+    "visibility": ["front_leg", "rear_leg", "hips", "bench"]
+  },
+  "landmarks": [
+    "front_hip", "front_knee", "front_ankle",
+    "rear_hip", "rear_knee", "rear_ankle",
+    "front_heel", "shoulder"
+  ],
+  "metrics": {
+    "frontKneeAngle": {
+      "kind": "angle",
+      "points": ["front_hip", "front_knee", "front_ankle"]
+    },
+    "rearKneeAngle": {
+      "kind": "angle",
+      "points": ["rear_hip", "rear_knee", "rear_ankle"]
+    },
+    "torsoTilt": {
+      "kind": "tilt",
+      "points": ["shoulder", "front_hip"],
+      "reference": "vertical"
+    },
+    "frontHeelLift": {
+      "kind": "distance",
+      "points": ["front_heel", "floor"],
+      "normalizeBy": "footLength"
+    }
+  },
+  "setup": [
+    {"metric": "frontKneeAngle", "min": 150},
+    {"metric": "frontHeelLift", "max": 0.05}
+  ],
+  "phases": {
+    "signal": "frontKneeAngle",
+    "top": {"min": 150},
+    "bottom": {"max": 100},
+    "sequence": ["top", "bottom", "top"]
+  },
+  "rules": [
+    {
+      "id": "front_heel_lift",
+      "metric": "frontHeelLift",
+      "max": 0.05,
+      "phase": "all",
+      "severity": "invalid",
+      "cue": "Keep your front heel grounded"
+    },
+    {
+      "id": "insufficient_depth",
+      "metric": "frontKneeAngle",
+      "min": 100,
+      "phase": "bottom",
+      "severity": "warning",
+      "cue": "Lower your back knee toward the floor"
+    },
+    {
+      "id": "excessive_torso_lean",
+      "metric": "torsoTilt",
+      "max": 45,
+      "phase": "all",
+      "severity": "warning",
+      "cue": "Keep your torso controlled"
+    }
+  ],
+  "variants": {
+    "left_leg": {
+      "workingSide": "left"
+    },
+    "right_leg": {
+      "workingSide": "right"
+    },
+    "bodyweight": {
+      "equipment": "none"
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "id": "archer_pushup",
+  "type": "reps",
+  "camera": {
+    "view": "front_3_4",
+    "orientation": "landscape",
+    "distance": "full_body",
+    "visibility": ["both_arms", "torso", "hips"]
+  },
+  "landmarks": [
+    "left_shoulder", "right_shoulder",
+    "left_elbow", "right_elbow",
+    "left_wrist", "right_wrist",
+    "hip", "knee", "ankle"
+  ],
+  "metrics": {
+    "workingElbow": {
+      "kind": "angle",
+      "points": ["working_shoulder", "working_elbow", "working_wrist"]
+    },
+    "extendedElbow": {
+      "kind": "angle",
+      "points": ["extended_shoulder", "extended_elbow", "extended_wrist"]
+    },
+    "shoulderShift": {
+      "kind": "distance",
+      "points": ["sternum", "working_wrist"],
+      "normalizeBy": "shoulderWidth"
+    },
+    "bodyLine": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": ["shoulder_midpoint", "ankle_midpoint"],
+      "normalizeBy": "torsoLength"
+    }
+  },
+  "setup": [
+    {"metric": "workingElbow", "min": 155},
+    {"metric": "extendedElbow", "min": 145}
+  ],
+  "phases": {
+    "signal": "workingElbow",
+    "top": {"min": 150},
+    "bottom": {"max": 100},
+    "sequence": ["top", "bottom", "top"]
+  },
+  "rules": [
+    {
+      "id": "extended_arm_bends",
+      "metric": "extendedElbow",
+      "max": 135,
+      "phase": "bottom",
+      "severity": "warning",
+      "cue": "Keep your assisting arm extended"
+    },
+    {
+      "id": "hip_rotation",
+      "metric": "bodyLine",
+      "max": 0.12,
+      "phase": "all",
+      "severity": "warning",
+      "cue": "Keep your hips aligned"
+    },
+    {
+      "id": "insufficient_depth",
+      "metric": "workingElbow",
+      "min": 100,
+      "phase": "bottom",
+      "severity": "invalid",
+      "cue": "Lower yourself further"
+    }
+  ],
+  "variants": {
+    "left": {
+      "workingSide": "left",
+      "extendedSide": "right"
+    },
+    "right": {
+      "workingSide": "right",
+      "extendedSide": "left"
+    },
+    "assisted": {
+      "rules": {
+        "workingElbow": {"bottomMax": 120}
+      }
+    }
+  }
+}

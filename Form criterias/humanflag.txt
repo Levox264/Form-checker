@@ -1,0 +1,106 @@
+{
+  "id": "human_flag",
+  "type": "hold",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "distance": "full_body",
+    "visibility": ["pole", "both_hands", "arms", "torso", "legs"],
+    "cameraPlane": "perpendicular_to_pole_and_body_plane"
+  },
+  "landmarks": [
+    "upper_shoulder", "upper_elbow", "upper_wrist",
+    "lower_shoulder", "lower_elbow", "lower_wrist",
+    "hip", "knee", "ankle"
+  ],
+  "metrics": {
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": ["upper_shoulder", "ankle"],
+      "reference": "horizontal"
+    },
+    "hipOffset": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": ["upper_shoulder", "ankle"],
+      "normalizeBy": "torsoLength"
+    },
+    "upperElbowAngle": {
+      "kind": "angle",
+      "points": ["upper_shoulder", "upper_elbow", "upper_wrist"]
+    },
+    "lowerElbowAngle": {
+      "kind": "angle",
+      "points": ["lower_shoulder", "lower_elbow", "lower_wrist"]
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": ["hip", "knee", "ankle"]
+    }
+  },
+  "setup": [
+    {"metric": "upperElbowAngle", "min": 145},
+    {"metric": "lowerElbowAngle", "min": 145}
+  ],
+  "phases": {
+    "signal": "bodyTilt",
+    "hold": {"max": 15},
+    "sequence": ["hold"]
+  },
+  "rules": [
+    {
+      "id": "hip_sag",
+      "metric": "hipOffset",
+      "max": 0.12,
+      "phase": "hold",
+      "minDurationMs": 300,
+      "severity": "invalid",
+      "cue": "Keep your hips aligned with your shoulders"
+    },
+    {
+      "id": "bent_legs",
+      "metric": "kneeAngle",
+      "min": 165,
+      "phase": "hold",
+      "severity": "warning",
+      "cue": "Keep your legs extended"
+    },
+    {
+      "id": "bent_upper_arm",
+      "metric": "upperElbowAngle",
+      "min": 145,
+      "phase": "hold",
+      "severity": "warning",
+      "cue": "Maintain a controlled upper-arm position"
+    },
+    {
+      "id": "body_not_horizontal",
+      "metric": "bodyTilt",
+      "max": 15,
+      "phase": "hold",
+      "severity": "warning",
+      "cue": "Bring your body closer to horizontal"
+    }
+  ],
+  "variants": {
+    "left_side": {
+      "workingSide": "left"
+    },
+    "right_side": {
+      "workingSide": "right"
+    },
+    "tuck": {
+      "rules": {
+        "kneeAngle": {"max": 110}
+      }
+    },
+    "straddle": {
+      "landmarks": [
+        "upper_shoulder", "upper_elbow", "upper_wrist",
+        "lower_shoulder", "lower_elbow", "lower_wrist",
+        "hip", "left_knee", "right_knee",
+        "left_ankle", "right_ankle"
+      ]
+    }
+  }
+}

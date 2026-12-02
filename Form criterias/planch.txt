@@ -1,0 +1,108 @@
+{
+  "id": "planche",
+  "type": "hold",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "distance": "full_body",
+    "visibility": ["hands", "shoulders", "hips", "knees", "ankles"]
+  },
+  "landmarks": [
+    "shoulder", "elbow", "wrist",
+    "hip", "knee", "ankle"
+  ],
+  "metrics": {
+    "bodyTilt": {
+      "kind": "tilt",
+      "points": ["shoulder", "ankle"],
+      "reference": "horizontal"
+    },
+    "hipOffset": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": ["shoulder", "ankle"],
+      "normalizeBy": "torsoLength"
+    },
+    "elbowAngle": {
+      "kind": "angle",
+      "points": ["shoulder", "elbow", "wrist"]
+    },
+    "shoulderLean": {
+      "kind": "distance",
+      "points": ["shoulder", "wrist"],
+      "normalizeBy": "armLength"
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": ["hip", "knee", "ankle"]
+    }
+  },
+  "setup": [
+    {"metric": "elbowAngle", "min": 165},
+    {"metric": "shoulderLean", "min": 0.10}
+  ],
+  "phases": {
+    "signal": "bodyTilt",
+    "hold": {"max": 10},
+    "sequence": ["hold"]
+  },
+  "rules": [
+    {
+      "id": "hip_sag",
+      "metric": "hipOffset",
+      "max": 0.10,
+      "phase": "hold",
+      "minDurationMs": 300,
+      "severity": "invalid",
+      "cue": "Lift your hips to maintain a straight body line"
+    },
+    {
+      "id": "bent_elbows",
+      "metric": "elbowAngle",
+      "min": 165,
+      "phase": "hold",
+      "severity": "invalid",
+      "cue": "Keep your arms straight"
+    },
+    {
+      "id": "insufficient_lean",
+      "metric": "shoulderLean",
+      "min": 0.10,
+      "phase": "hold",
+      "severity": "warning",
+      "cue": "Lean your shoulders forward over your hands"
+    },
+    {
+      "id": "bent_knees",
+      "metric": "kneeAngle",
+      "min": 165,
+      "phase": "hold",
+      "severity": "warning",
+      "cue": "Extend your legs"
+    }
+  ],
+  "variants": {
+    "tuck": {
+      "rules": {
+        "kneeAngle": {"max": 110}
+      }
+    },
+    "advanced_tuck": {
+      "rules": {
+        "kneeAngle": {"max": 140}
+      }
+    },
+    "straddle": {
+      "landmarks": [
+        "shoulder", "elbow", "wrist",
+        "hip", "left_knee", "right_knee",
+        "left_ankle", "right_ankle"
+      ]
+    },
+    "full": {
+      "rules": {
+        "kneeAngle": {"min": 165}
+      }
+    }
+  }
+}

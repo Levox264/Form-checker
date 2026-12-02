@@ -1,0 +1,82 @@
+{
+  "id": "pullup",
+  "type": "reps",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "distance": "full_body",
+    "visibility": ["bar", "shoulders", "elbows", "hips"]
+  },
+  "landmarks": [
+    "shoulder", "elbow", "wrist",
+    "hip", "knee", "ankle", "ear"
+  ],
+  "metrics": {
+    "elbowAngle": {
+      "kind": "angle",
+      "points": ["shoulder", "elbow", "wrist"]
+    },
+    "chinToBar": {
+      "kind": "distance",
+      "points": ["chin", "bar"],
+      "normalizeBy": "headLength"
+    },
+    "bodySwing": {
+      "kind": "tilt",
+      "points": ["shoulder", "hip"],
+      "reference": "vertical"
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": ["hip", "knee", "ankle"]
+    }
+  },
+  "setup": [
+    {"metric": "elbowAngle", "min": 155}
+  ],
+  "phases": {
+    "signal": "elbowAngle",
+    "bottom": {"min": 155},
+    "top": {"max": 80},
+    "sequence": ["bottom", "top", "bottom"]
+  },
+  "rules": [
+    {
+      "id": "incomplete_top",
+      "metric": "chinToBar",
+      "max": 0.10,
+      "phase": "top",
+      "severity": "invalid",
+      "cue": "Bring your chin above the bar"
+    },
+    {
+      "id": "incomplete_bottom",
+      "metric": "elbowAngle",
+      "max": 155,
+      "phase": "bottom",
+      "severity": "warning",
+      "cue": "Return to a controlled extended-arm position"
+    },
+    {
+      "id": "excessive_swing",
+      "metric": "bodySwing",
+      "max": 20,
+      "phase": "all",
+      "severity": "warning",
+      "cue": "Reduce swinging and control your body"
+    }
+  ],
+  "variants": {
+    "chinup": {
+      "grip": "underhand"
+    },
+    "neutral": {
+      "grip": "neutral"
+    },
+    "assisted": {
+      "rules": {
+        "chinToBar": {"topMax": 0.20}
+      }
+    }
+  }
+}

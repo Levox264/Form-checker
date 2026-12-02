@@ -1,0 +1,87 @@
+{
+  "id": "plank",
+  "type": "hold",
+  "camera": {
+    "view": "side",
+    "orientation": "landscape",
+    "distance": "full_body"
+  },
+  "landmarks": [
+    "shoulder", "elbow", "wrist",
+    "hip", "knee", "ankle"
+  ],
+  "metrics": {
+    "bodyLine": {
+      "kind": "lineOffset",
+      "point": "hip",
+      "line": ["shoulder", "ankle"],
+      "normalizeBy": "torsoLength"
+    },
+    "elbowAngle": {
+      "kind": "angle",
+      "points": ["shoulder", "elbow", "wrist"]
+    },
+    "shoulderAngle": {
+      "kind": "angle",
+      "points": ["hip", "shoulder", "elbow"]
+    },
+    "kneeAngle": {
+      "kind": "angle",
+      "points": ["hip", "knee", "ankle"]
+    }
+  },
+  "setup": [
+    {"metric": "elbowAngle", "min": 75, "max": 110},
+    {"metric": "bodyLine", "min": -0.10, "max": 0.10}
+  ],
+  "phases": {
+    "signal": "bodyLine",
+    "hold": {"min": -0.10, "max": 0.10},
+    "sequence": ["hold"]
+  },
+  "rules": [
+    {
+      "id": "hip_sag",
+      "metric": "bodyLine",
+      "max": 0.12,
+      "phase": "hold",
+      "minDurationMs": 300,
+      "severity": "invalid",
+      "cue": "Lift your hips"
+    },
+    {
+      "id": "hip_pike",
+      "metric": "bodyLine",
+      "min": -0.12,
+      "phase": "hold",
+      "minDurationMs": 300,
+      "severity": "warning",
+      "cue": "Lower your hips"
+    },
+    {
+      "id": "bent_knees",
+      "metric": "kneeAngle",
+      "min": 160,
+      "phase": "hold",
+      "severity": "warning",
+      "cue": "Keep your legs straight"
+    }
+  ],
+  "variants": {
+    "high_plank": {
+      "type": "hold",
+      "metrics": {
+        "elbowAngle": {"kind": "angle"}
+      },
+      "setup": [
+        {"metric": "elbowAngle", "min": 155}
+      ]
+    },
+    "side_plank": {
+      "camera": {"view": "front"},
+      "landmarks": [
+        "shoulder", "elbow", "hip", "ankle"
+      ]
+    }
+  }
+}
